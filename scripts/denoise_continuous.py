@@ -17,6 +17,8 @@ within a few hundred seconds of the gap.
 Example:
     python scripts/denoise_continuous.py data/20160410 data/20160411 \\
         --out-root out/continuous --rotate-donet --threads 8
+
+Each directory is denoised independently; consecutive days are not joined.
 """
 import argparse
 import os

@@ -38,8 +38,8 @@ python scripts/denoise_continuous.py <day dir> [<day dir> ...] --out-root <outpu
     --rotate-donet --threads 8
 ```
 
-Each input directory (e.g. a day of 25 Hz records) is written to
-`<output root>/<name of the input directory>/`. A 26 h, 25 Hz record of one station
+Each input directory (e.g. a day of 25 Hz records) is denoised independently (consecutive
+days are not joined) and written to `<output root>/<name of the input directory>/`. A 26 h, 25 Hz record of one station
 takes a few seconds on 8 CPU threads. In the paper each day file started 1 h before midnight
 (26 h records), so that the edges of consecutive days overlap.
 
