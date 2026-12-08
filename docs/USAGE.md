@@ -91,8 +91,8 @@ and sources beneath DONET; other networks and regions are untested.
   of the up component. For example, `N.ABC01.BHZ.sac`, `N.ABC01.BHN.sac`, `N.ABC01.BHE.sac`
   are read with `--pattern "{station}.{comp}.sac" --comps BHZ,BHN,BHE` (station `N.ABC01`).
   Give `--comps` in the order up, north, east. Outputs keep these names.
-- **Orientation.** Do not use `--rotate-donet` (it knows only KMA01–KME20 and stops with
-  "not a DONET station"). Rotate the horizontals to north and east beforehand. The horizontals
+- **Orientation.** Do not use `--rotate-donet` (it knows only KMA01–KME20 and skips other stations with
+  "no orientation angle"). Rotate the horizontals to north and east beforehand. The horizontals
   were randomly rotated during training, so the denoiser itself should depend little on the
   orientation, but north and east are needed for source analyses.
 - **Instrument.** A broadband sensor with low self-noise in 0.01–0.1 Hz is required. Correct

@@ -21,10 +21,10 @@ def donet_angle(station):
     """Angle [deg] for a station code such as 'M.KMB05' or 'KMB05'."""
     code = station.split(".")[-1]
     if not (code.startswith("KM") and code[2] in "ABCDE" and code[3:].isdigit()):
-        raise KeyError(f"{station}: not a DONET station")
+        raise KeyError(f"{station}: no orientation angle for --rotate-donet (only KMA01-KME20); rotate the horizontals beforehand")
     k = int(code[3:])
     if not 1 <= k <= 20:
-        raise KeyError(f"{station}: orientation not available (only KMA01-KME20)")
+        raise KeyError(f"{station}: no orientation angle for --rotate-donet (only KMA01-KME20); rotate the horizontals beforehand")
     return ANGLE_DEG[k - 1]
 
 
