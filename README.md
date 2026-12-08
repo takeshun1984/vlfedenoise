@@ -9,7 +9,7 @@ Japan, and is the denoiser used in
 
 This repository contains only the trained denoiser and the scripts to apply it.
 The training data (synthetic waveforms and the list of noise windows), the VLFE catalogs,
-the moment rate functions and the figures of the paper are on Zenodo: [Zenodo DOI to be added].
+the moment rate functions and the figures of the paper are on Zenodo: https://doi.org/10.5281/zenodo.24966352.
 
 ## Contents
 
