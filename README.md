@@ -70,6 +70,7 @@ inp, signal, noise = denoise_3c(x, rate_hz, model, cfg, device)   # x: (3, n) up
 - Trained with DONET noise (12 stations, 2019) and 3-D synthetic waveforms for sources
   on the plate boundary beneath DONET. Applying it to other networks or regions is
   possible but untested; check against a null test (records without VLFEs).
+  See `docs/USAGE.md`, Section 6, for file names, orientation and instruments.
 - Regular earthquakes are not in the training noise. Their long-period waves may pass
   to the signal output; remove them afterwards with an earthquake catalog.
 - The horizontal components must be oriented to north and east. M.KMC21 is skipped

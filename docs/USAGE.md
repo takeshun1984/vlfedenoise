@@ -16,7 +16,8 @@ The default file names are `<station>.Z.sac`, `<station>.Y.sac`, `<station>.X.sa
   rotate them with the angles of Nakano et al. (2012) listed in `vlfedenoise/donet.py`
   (KMA01–KME20). Do not rotate records
   that are already rotated.
-- **Instrument response.** Not removed (not needed in 0.01–0.1 Hz for DONET).
+- **Instrument response.** Not removed (not needed in 0.01–0.1 Hz for DONET; for other
+  instruments see Section 6).
 
 The DONET waveforms cannot be redistributed. Please obtain them from NIED.
 
@@ -79,7 +80,31 @@ the sum is only encouraged during training).
 In the paper we analyzed the denoised signal in 0.03–0.06 Hz, after another band-pass;
 the S/N weighting of the training was also defined in this band (see the model card).
 
-## 6. Checking the results
+## 6. Other networks
+
+The denoiser does not use station names or locations, so records of any station can be
+processed. It was, however, trained only with DONET noise (Kumano-nada, 12 stations, 2019)
+and sources beneath DONET; other networks and regions are untested.
+
+- **File and station names.** There is no naming rule. The station name is the part of the
+  file name that matches `{station}` in `--pattern`, and stations are found from the files
+  of the up component. For example, `N.ABC01.BHZ.sac`, `N.ABC01.BHN.sac`, `N.ABC01.BHE.sac`
+  are read with `--pattern "{station}.{comp}.sac" --comps BHZ,BHN,BHE` (station `N.ABC01`).
+  Give `--comps` in the order up, north, east. Outputs keep these names.
+- **Orientation.** Do not use `--rotate-donet` (it knows only KMA01–KME20 and stops with
+  "not a DONET station"). Rotate the horizontals to north and east beforehand. The horizontals
+  were randomly rotated during training, so the denoiser itself should depend little on the
+  orientation, but north and east are needed for source analyses.
+- **Instrument.** A broadband sensor with low self-noise in 0.01–0.1 Hz is required. Correct
+  the response to velocity in this band if it differs from a flat broadband response. With
+  short-period (1 Hz) sensors, instrument self-noise in 0.03–0.06 Hz passed to the signal output.
+- **Null test.** Process quiet records of the same stations (without VLFEs and earthquakes)
+  and check the signal output. For DONET, the signal output of noise-only input was about
+  −35 dB relative to the noise in 0.03–0.06 Hz (median; see the paper).
+- **Earthquakes.** Long-period waves of regular earthquakes may pass to the signal output;
+  remove them with an earthquake catalog.
+
+## 7. Checking the results
 
 The denoiser can pass part of earthquake waves and of instrument transients to the
 signal output. Before interpreting a signal, compare with a null test: records of the
