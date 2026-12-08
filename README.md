@@ -76,6 +76,9 @@ inp, signal, noise = denoise_3c(x, rate_hz, model, cfg, device)   # x: (3, n) up
 - The horizontal components must be oriented to north and east. M.KMC21 is skipped
   by default because its orientation is not corrected.
 - Instrument response is not removed (the DONET broadband sensors are flat in this band).
+- The code and documentation in this repository were developed with the assistance of
+  Claude (Anthropic), an AI assistant. The authors reviewed and tested the code and are
+  responsible for its content.
 
 ## License
 
