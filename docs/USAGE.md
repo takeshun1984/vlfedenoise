@@ -84,7 +84,12 @@ the S/N weighting of the training was also defined in this band (see the model c
 
 The denoiser does not use station names or locations, so records of any station can be
 processed. It was, however, trained only with DONET noise (Kumano-nada, 12 stations, 2019)
-and sources beneath DONET; other networks and regions are untested.
+and sources beneath DONET; other networks and regions are largely untested.
+
+- **Target.** Shallow VLFEs recorded by broadband ocean-bottom seismometers. At DONET stations
+  off Cape Muroto (not used in training) the denoiser worked without retraining (Figure S13 of
+  the paper). It is not suitable for deep VLFEs: in our tests with synthetic waveforms of deep
+  sources at land stations (F-net), most of the signal was removed unless the S/N was high.
 
 - **File and station names.** There is no naming rule. The station name is the part of the
   file name that matches `{station}` in `--pattern`, and stations are found from the files

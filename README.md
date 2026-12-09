@@ -67,9 +67,15 @@ inp, signal, noise = denoise_3c(x, rate_hz, model, cfg, device)   # x: (3, n) up
 
 ## Notes and limitations
 
-- Trained with DONET noise (12 stations, 2019) and 3-D synthetic waveforms for sources
-  on the plate boundary beneath DONET. Applying it to other networks or regions is
-  possible but untested; check against a null test (records without VLFEs).
+- Intended for **shallow VLFEs recorded by broadband ocean-bottom seismometers**. It was
+  trained with DONET noise (12 stations, 2019) and 3-D synthetic waveforms for sources
+  on the shallow plate boundary beneath DONET. Without retraining, it also retained shallow
+  VLFE signals at DONET stations off Cape Muroto, which were not used in training
+  (Figure S13 of the paper).
+- **Deep VLFEs are outside its scope.** In our tests with synthetic waveforms of deep
+  sources at land stations (F-net), the denoiser removed most of the signal unless the
+  S/N was high. Use a denoiser trained with waveforms of the target sources instead.
+- For other networks or regions, check against a null test (records without VLFEs).
   See `docs/USAGE.md`, Section 6, for file names, orientation and instruments.
 - Regular earthquakes are not in the training noise. Their long-period waves may pass
   to the signal output; remove them afterwards with an earthquake catalog.

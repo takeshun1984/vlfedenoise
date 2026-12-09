@@ -47,7 +47,11 @@ batch 32, 16,000 examples per epoch, 30 epochs; weights of the epoch with the lo
 
 ## Limitations
 
-- Trained for DONET; other networks and regions are untested.
+- Intended for shallow VLFEs recorded by broadband ocean-bottom seismometers. Trained for DONET;
+  it also worked without retraining at DONET stations off Cape Muroto (Figure S13 of the paper).
+  Other networks and regions are largely untested.
+- Not for deep VLFEs: with synthetic waveforms of deep sources at land stations (F-net), most of
+  the signal was removed unless the S/N was high.
 - Earthquakes were excluded from the training noise, so their long-period waves may pass to the
   signal output. Remove them with an earthquake catalog.
 - Denoised amplitudes tend to be smaller than the true ones (median ratio 0.81 on synthetics).
