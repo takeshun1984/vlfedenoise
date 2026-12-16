@@ -5,7 +5,7 @@ into a **very-low-frequency earthquake (VLFE) signal** and **noise** in the 0.01
 band. It was trained for the DONET network off the Kii Peninsula (Nankai Trough),
 Japan, and is the denoiser used in
 
-> Takemura, S., & Okada, Y. Shallow very low frequency earthquake analysis based on deep-learning denoising. [preprint server / journal], [year]. [link to be added after the preprint is posted]
+> Takemura, S., & Okada, Y. Shallow very low frequency earthquake analysis based on deep-learning denoising. Submitted to Journal of Geophysical Research: Solid Earth.
 
 This repository contains only the trained denoiser and the scripts to apply it.
 The training data (synthetic waveforms and the list of noise windows), the VLFE catalogs,
