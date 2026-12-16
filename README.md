@@ -1,5 +1,7 @@
 # vlfedenoise — deep-learning denoising of shallow VLFE signals in ocean-bottom records
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263175.svg)](https://doi.org/10.5281/zenodo.25263175)
+
 A deep-learning denoiser that splits three-component ocean-bottom velocity records
 into a **very-low-frequency earthquake (VLFE) signal** and **noise** in the 0.01–0.1 Hz
 band. It was trained for the DONET network off the Kii Peninsula (Nankai Trough),

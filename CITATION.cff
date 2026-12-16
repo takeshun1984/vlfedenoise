@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "vlfedenoise: deep-learning denoiser of shallow very low frequency earthquake signals in ocean-bottom seismograms"
+type: software
+authors:
+  - family-names: Takemura
+    given-names: Shunsuke
+    affiliation: "Earthquake Research Institute, The University of Tokyo"
+version: v1.0.1
+date-released: 2026-12-16
+doi: 10.5281/zenodo.25263175
+license: MIT
+repository-code: "https://github.com/takeshun1984/vlfedenoise"
+keywords:
+  - very low frequency earthquake
+  - slow earthquake
+  - deep learning
+  - denoising
+  - DONET
+  - Nankai Trough
