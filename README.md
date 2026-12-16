@@ -92,4 +92,8 @@ MIT License (see `LICENSE`). The trained weights in `model/` are released under 
 
 ## Citation
 
-If you use this denoiser, please cite the paper above and the Zenodo record.
+If you use this denoiser, please cite the paper above and the software:
+
+> Takemura, S. (2026). vlfedenoise: deep-learning denoiser of shallow very low frequency earthquake signals in ocean-bottom seismograms [Software]. Zenodo. https://doi.org/10.5281/zenodo.25263175
+
+This DOI always resolves to the latest version; the DOI of each version is listed on the Zenodo page.
