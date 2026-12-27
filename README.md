@@ -83,6 +83,9 @@ inp, signal, noise = denoise_3c(x, rate_hz, model, cfg, device)   # x: (3, n) up
   to the signal output; remove them afterwards with an earthquake catalog.
 - The horizontal components must be oriented to north and east. M.KMC21 is skipped
   by default because its orientation is not corrected.
+- The DONET sensor orientations used by `--rotate-donet` follow Nakano et al. (2012). They may
+  have changed since then at some stations, depending on the maintenance history (e.g. recovery
+  and reinstallation of the sensors). Check the orientations for the period you analyze.
 - Instrument response is not removed (the DONET broadband sensors are flat in this band).
 - The code and documentation in this repository were developed with the assistance of
   Claude (Anthropic), an AI assistant. The authors reviewed and tested the code and are

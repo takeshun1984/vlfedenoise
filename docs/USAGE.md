@@ -14,8 +14,9 @@ The default file names are `<station>.Z.sac`, `<station>.Y.sac`, `<station>.X.sa
 - **Orientation.** Horizontals must point north and east. DONET records distributed by
   NIED (https://www.mowlas.bosai.go.jp/) are in the sensor frame; add `--rotate-donet` to
   rotate them with the angles of Nakano et al. (2012) listed in `vlfedenoise/donet.py`
-  (KMA01–KME20). Do not rotate records
-  that are already rotated.
+  (KMA01–KME20). The orientations may have changed since then at some stations, depending on
+  the maintenance history (e.g. recovery and reinstallation of the sensors); check them for the
+  period you analyze. Do not rotate records that are already rotated.
 - **Instrument response.** Not removed (not needed in 0.01–0.1 Hz for DONET; for other
   instruments see Section 6).
 
