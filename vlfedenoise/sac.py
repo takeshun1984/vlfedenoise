@@ -1,7 +1,7 @@
 """Minimal SAC binary reader/writer (no ObsPy dependency).
 
 Byte order is detected from NVHDR. The writer copies the header of a template trace
-(station, start time, ...) and updates DELTA, NPTS, DEPMIN/DEPMAX and E.
+(station, start time, ...) and updates DELTA, NPTS, DEPMIN/DEPMAX/DEPMEN and E.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ F_STLA, F_STLO, F_STEL, F_STDP = 31, 32, 33, 34
 F_EVLA, F_EVLO, F_EVEL, F_EVDP, F_MAG = 35, 36, 37, 38, 39
 F_USER0 = 40
 F_DIST, F_AZ, F_BAZ, F_GCARC = 50, 51, 52, 53
-F_CMPAZ, F_CMPINC = 57, 58
+F_DEPMEN, F_CMPAZ, F_CMPINC = 56, 57, 58
 
 # int header words (index = word - 70)
 I_NZYEAR, I_NZJDAY, I_NZHOUR, I_NZMIN, I_NZSEC, I_NZMSEC = 0, 1, 2, 3, 4, 5
@@ -119,7 +119,7 @@ def write_sac(path: str, data, delta: float, template: SacTrace | None = None, *
     ihdr[I_NPTS] = data.size
     fhdr[F_DEPMIN] = data.min() if data.size else FUNDEF
     fhdr[F_DEPMAX] = data.max() if data.size else FUNDEF
-    fhdr[F_E] = float(fhdr[F_B]) + (data.size - 1) * delta
+    fhdr[F_DEPMEN] = data.mean(dtype=np.float64) if data.size else FUNDEF
     # LEVEN / LPSPOL / LOVROK / LCALDA = TRUE
     ihdr[35:39] = 1
 
@@ -127,25 +127,28 @@ def write_sac(path: str, data, delta: float, template: SacTrace | None = None, *
                  "stdp": F_STDP, "evla": F_EVLA, "evlo": F_EVLO, "evdp": F_EVDP,
                  "mag": F_MAG, "dist": F_DIST, "az": F_AZ, "baz": F_BAZ,
                  "cmpaz": F_CMPAZ, "cmpinc": F_CMPINC}
-    kname2idx = {"kstnm": 0, "kevnm": 1, "kcmpnm": 20, "knetwk": 21}
+    kname2idx = {"kstnm": 0, "kcmpnm": 20, "knetwk": 21}
     for key, val in hdr.items():
         k = key.lower()
         if k in name2word:
             fhdr[name2word[k]] = float(val)
+        elif k == "kevnm":      # 16 bytes = two 8-byte blocks
+            khdr[1], khdr[2] = f"{val[:8]:<8s}", f"{val[8:16]:<8s}"
         elif k in kname2idx:
             khdr[kname2idx[k]] = f"{val:<8.8s}"
-        elif k.startswith("user") and k[4:].isdigit():
+        elif k in {f"user{i}" for i in range(10)}:
             fhdr[F_USER0 + int(k[4:])] = float(val)
         elif k.startswith("nz"):
             ihdr[{"nzyear": I_NZYEAR, "nzjday": I_NZJDAY, "nzhour": I_NZHOUR,
                   "nzmin": I_NZMIN, "nzsec": I_NZSEC, "nzmsec": I_NZMSEC}[k]] = int(val)
         else:
             raise KeyError(f"unsupported SAC header: {key}")
+    fhdr[F_E] = float(fhdr[F_B]) + (data.size - 1) * delta   # after B may have been changed
 
     # KEVNM is 16 bytes, the others 8 bytes
     ktxt = f"{khdr[0]:<8.8s}{khdr[1]:<8.8s}{khdr[2]:<8.8s}" + "".join(f"{k:<8.8s}" for k in khdr[3:24])
     with open(path, "wb") as fh:
         fh.write(fhdr.tobytes())
         fh.write(ihdr.tobytes())
-        fh.write(ktxt.encode("ascii"))
+        fh.write(ktxt.encode("ascii", errors="replace"))
         fh.write(data.tobytes())

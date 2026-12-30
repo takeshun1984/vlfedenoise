@@ -15,6 +15,10 @@ def preprocess(x, rate_in, cfg):
     """
     p = cfg["preprocess"]
     x = np.asarray(x, dtype=np.float64)
+    if x.shape[-1] < 2:
+        raise ValueError(f"record too short ({x.shape[-1]} samples)")
+    if not np.isfinite(x).all():
+        raise ValueError(f"record has {np.count_nonzero(~np.isfinite(x))} NaN or Inf samples")
     x = x - x.mean(axis=-1, keepdims=True)
     x = resample(x, rate_in, p["rate_hz"])
     x = demean_detrend(x)
@@ -34,6 +38,8 @@ def sliding_denoise(x, model, device, n_win=800, hop=150, batch_size=32):
     Each window is normalized by its own MAD scale, denoised, scaled back, and the
     windows are overlap-added with a Hann taper. Absolute amplitude is preserved.
     """
+    if not 1 <= hop <= n_win:
+        raise ValueError(f"hop must be 1 to {n_win} samples (got {hop})")
     c, n = x.shape
     pad = 0
     if n < n_win:                       # short record: reflect-pad to one window

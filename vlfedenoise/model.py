@@ -92,7 +92,7 @@ def pick_device(name="auto"):
 
 def load_model(path, device="auto"):
     """Load the released weights. Returns (model, config, device)."""
-    ck = torch.load(path, map_location="cpu", weights_only=False)
+    ck = torch.load(path, map_location="cpu", weights_only=True)
     w = ck["window"]
     model = ConvAE(n_in=w["n_samples"], n_pad=w["n_samples_padded"],
                    pad_mode=w["pad_mode"], **ck["model_cfg"]["arch"])

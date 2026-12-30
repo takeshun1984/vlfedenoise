@@ -12,20 +12,22 @@ from __future__ import annotations
 
 import numpy as np
 
-# rotation angle [deg] for KMA01, KMA02, ..., KME20 (index = last two digits - 1)
-ANGLE_DEG = [39, 67, 226, 220, 155, 112, 65, 74, 155, 33,
-             279, 192, 63, 264, 267, 120, 201, 202, 26, 124]
+# rotation angle [deg]
+ANGLE_DEG = {
+    "KMA01": 39, "KMA02": 67, "KMA03": 226, "KMA04": 220,
+    "KMB05": 155, "KMB06": 112, "KMB07": 65, "KMB08": 74,
+    "KMC09": 155, "KMC10": 33, "KMC11": 279, "KMC12": 192,
+    "KMD13": 63, "KMD14": 264, "KMD15": 267, "KMD16": 120,
+    "KME17": 201, "KME18": 202, "KME19": 26, "KME20": 124,
+}
 
 
 def donet_angle(station):
     """Angle [deg] for a station code such as 'M.KMB05' or 'KMB05'."""
     code = station.split(".")[-1]
-    if not (code.startswith("KM") and code[2] in "ABCDE" and code[3:].isdigit()):
+    if code not in ANGLE_DEG:
         raise KeyError(f"{station}: no orientation angle for --rotate-donet (only KMA01-KME20); rotate the horizontals beforehand")
-    k = int(code[3:])
-    if not 1 <= k <= 20:
-        raise KeyError(f"{station}: no orientation angle for --rotate-donet (only KMA01-KME20); rotate the horizontals beforehand")
-    return ANGLE_DEG[k - 1]
+    return ANGLE_DEG[code]
 
 
 def rotate_donet(x_raw, y_raw, station):

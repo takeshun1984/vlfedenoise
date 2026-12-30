@@ -36,9 +36,14 @@ def main(argv=None):
                     help="rotate DONET horizontals from the sensor frame to north/east")
     add_common_args(ap)
     a = ap.parse_args(argv)
+    names = [os.path.basename(os.path.abspath(d)) for d in a.in_dirs]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        ap.error(f"input directories with the same name ({', '.join(dup)}) would overwrite each other; "
+                 "run them separately with different --out-root")
     model, cfg, device = setup(a)
-    for d in a.in_dirs:
-        out = os.path.join(a.out_root, os.path.basename(os.path.normpath(d)))
+    for d, name in zip(a.in_dirs, names):
+        out = os.path.join(a.out_root, name)
         n = process_dir(d, out, model, cfg, device, a, a.rotate_donet)
         print(f"{d}: {n} stations done", flush=True)
 

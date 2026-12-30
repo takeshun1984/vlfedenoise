@@ -10,7 +10,8 @@ The default file names are `<station>.Z.sac`, `<station>.Y.sac`, `<station>.X.sa
 - **Units.** Any velocity unit. The denoiser normalizes each window, so the outputs are
   in the same unit as the input (we used nm/s).
 - **Sampling rate.** Any rate that is a rational multiple of 2 Hz (e.g. 100, 25, 2 Hz).
-  The records are resampled to 2 Hz. The three components must start at the same time.
+  The records are resampled to 2 Hz. The three components must start at the same time
+  (within 0.1 s). Stations that do not, or that have NaN or Inf samples, are skipped with a warning.
 - **Orientation.** Horizontals must point north and east. DONET records distributed by
   NIED (https://www.mowlas.bosai.go.jp/) are in the sensor frame; add `--rotate-donet` to
   rotate them with the angles of Nakano et al. (2012) listed in `vlfedenoise/donet.py`
@@ -45,6 +46,9 @@ days are not joined) and written to `<output root>/<name of the input directory>
 takes a few seconds on 8 CPU threads. In the paper each day file started 1 h before midnight
 (26 h records), so that the edges of consecutive days overlap.
 
+Input directories with the same name (e.g. `2016/0410` and `2017/0410`) would share an output
+directory and are refused; run them separately with different `--out-root`.
+
 Data gaps: fill or cut them before denoising. A zero-filled gap or a step makes a
 transient in 0.01–0.1 Hz, and the denoiser may pass part of it to the signal output
 within a few hundred seconds of the gap. In the paper we excluded these intervals when
@@ -60,14 +64,15 @@ detecting VLFEs.
 | `--pattern` | `{station}.{comp}.sac` | file names in the input directory |
 | `--comps` | `Z,Y,X` | codes for up, north, east |
 | `--rotate-donet` | off | rotate DONET horizontals to north/east |
-| `--hop-sec` | 75 | window shift [s] (window length is fixed to 400 s) |
+| `--hop-sec` | 75 | window shift [s], at most 400 (window length is fixed to 400 s) |
 | `--no-input` | off | do not write `*.input.sac` |
 | `--device` | `auto` | `cpu`, `cuda` or `mps` |
 | `--threads` | PyTorch default | CPU threads |
 
 ## 5. Outputs
 
-For every station and component (2 Hz, start time and header copied from the input):
+For every station and component (2 Hz, start time and header copied from the input; with
+`--rotate-donet`, `CMPAZ` of the horizontals is set to 0 and 90):
 
 | File | Content |
 |---|---|

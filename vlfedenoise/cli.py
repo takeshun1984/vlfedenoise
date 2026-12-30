@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import glob
 import os
 import sys
@@ -15,9 +16,9 @@ from .model import load_model
 from .sac import read_sac, write_sac
 from .denoise import denoise_3c
 
-ORDER = ("U", "N", "E")
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MODEL = os.path.join(HERE, "model", "vlfe_denoiser.pt")
+MAX_START_DIFF = 0.1   # [s] allowed difference of the start times of the three components
 
 
 def add_common_args(ap, hop_default=75.0):
@@ -39,13 +40,26 @@ def add_common_args(ap, hop_default=75.0):
 
 
 def find_stations(in_dir, pattern, comp_up):
-    pre, post = pattern.split("{station}")
-    g = os.path.join(in_dir, pre + "*" + post.format(comp=comp_up))
+    pre, post = (s.format(comp=comp_up) for s in pattern.split("{station}"))
+    g = os.path.join(glob.escape(in_dir), glob.escape(pre) + "*" + glob.escape(post))
     names = []
     for p in sorted(glob.glob(g)):
         b = os.path.basename(p)
-        names.append(b[len(pre):len(b) - len(post.format(comp=comp_up))])
+        names.append(b[len(pre):len(b) - len(post)])
     return names
+
+
+def start_offset(a, b):
+    """Start time of trace b minus that of trace a [s]; None if the reference times are not comparable."""
+    ra, rb = ([int(v) for v in t.ihdr[:6]] for t in (a, b))
+    if ra == rb:
+        return b.b - a.b
+    if min(ra + rb) < 0:            # reference time not set in one of the headers
+        return None
+    ta, tb = (datetime.datetime(y, 1, 1) + datetime.timedelta(days=j - 1, hours=h, minutes=m, seconds=s,
+                                                              milliseconds=ms)
+              for y, j, h, m, s, ms in (ra, rb))
+    return (tb - ta).total_seconds() + b.b - a.b
 
 
 def read_3c(in_dir, sta, pattern, comps, rotate):
@@ -55,12 +69,14 @@ def read_3c(in_dir, sta, pattern, comps, rotate):
     if missing:
         raise FileNotFoundError(", ".join(missing))
     tr = [read_sac(p) for p in paths]
+    if any(not t.delta > 0 for t in tr):
+        raise ValueError("DELTA is not positive")
     rates = {round(1.0 / t.delta, 4) for t in tr}   # DELTA is single precision in SAC
     if len(rates) != 1:
         raise ValueError(f"{sta}: components have different sampling rates {rates}")
-    starts = {(tuple(t.ihdr[:6]), round(t.b, 6)) for t in tr}
-    if len(starts) != 1:
-        print(f"[WARN] {sta}: components do not start at the same time", file=sys.stderr)
+    off = [start_offset(tr[0], t) for t in tr[1:]]
+    if any(d is None or abs(d) > MAX_START_DIFF for d in off):
+        raise ValueError("components do not start at the same time")
     n = min(t.npts for t in tr)
     x = np.stack([t.data[:n] for t in tr])
     if rotate:
@@ -84,19 +100,21 @@ def process_dir(in_dir, out_dir, model, cfg, device, a, rotate):
     done = 0
     for sta in stas:
         try:
+            t0 = time.time()
             x, r_in, tr = read_3c(in_dir, sta, a.pattern, comps, rotate)
+            xp, sig, noi = denoise_3c(x, r_in, model, cfg, device, a.hop_sec, a.batch_size)
         except (FileNotFoundError, KeyError, ValueError) as e:
             print(f"[WARN] {sta}: skipped ({e})", file=sys.stderr)
             continue
-        t0 = time.time()
-        xp, sig, noi = denoise_3c(x, r_in, model, cfg, device, a.hop_sec, a.batch_size)
         for i, c in enumerate(comps):
+            # after rotation the horizontals point to north and east, whatever the input header says
+            hdr = {"cmpaz": (0.0, 90.0)[i - 1], "cmpinc": 90.0} if rotate and i > 0 else {}
             for kind, arr in (("signal", sig), ("noise", noi)):
                 write_sac(os.path.join(out_dir, f"{sta}.{c}.{kind}.sac"), arr[i], 1.0 / rate,
-                          template=tr[i], kcmpnm=f"{c[:1]}{kind[:1].upper()}")
+                          template=tr[i], kcmpnm=f"{c[:7]}{kind[:1].upper()}", **hdr)
             if not a.no_input:
                 write_sac(os.path.join(out_dir, f"{sta}.{c}.input.sac"), xp[i], 1.0 / rate,
-                          template=tr[i])
+                          template=tr[i], **hdr)
         print(f"{sta}: {x.shape[1] / r_in / 3600:.2f} h at {r_in:g} Hz -> {out_dir} "
               f"({time.time() - t0:.1f} s)", flush=True)
         done += 1
@@ -107,5 +125,10 @@ def setup(a):
     if a.threads:
         torch.set_num_threads(a.threads)
     model, cfg, device = load_model(a.model, a.device)
+    n_win, rate = cfg["window"]["n_samples"], cfg["preprocess"]["rate_hz"]
+    if not 1 <= int(round(a.hop_sec * rate)) <= n_win:
+        raise SystemExit(f"--hop-sec must be {1 / rate:g} to {n_win / rate:g}")
+    if a.batch_size < 1:
+        raise SystemExit("--batch-size must be 1 or more")
     print(f"model {os.path.basename(a.model)} on {device}", flush=True)
     return model, cfg, device
